@@ -1,0 +1,33 @@
+# External Roblox Dumper
+
+## What Is Roblox Dumper?
+
+Roblox Dumper is a tool that connects to a running Roblox game and automatically scans memory to find offsets for various classes and properties. It generates offset files in multiple formats that you can use in your own external projects.
+
+## Setup Guide
+
+- https://dumper.jonah.cool/setup-guide
+
+## Offset Files
+
+Pre-generated offset files are available in multiple formats:
+
+- C++ Header: [offsets.h](https://dumper.jonah.cool/offsets.h)
+- Python: [offsets.py](https://dumper.jonah.cool/offsets.py)
+- C#: [offsets.cs](https://dumper.jonah.cool/offsets.cs)
+- JSON: [offsets.json](https://dumper.jonah.cool/offsets.json)
+- C++ Structs: [offsets.json](https://dumper.jonah.cool/structs.h)
+
+View the guide here - [Link](https://dumper.jonah.cool/)
+
+## Contact
+
+Do you want to report an issue or submit a pull request? Please contact me directly on Discord.
+
+- **Discord:** jonahw / 315412038455132160
+
+---
+
+## ⚠️ Disclaimer
+
+**This tool is for educational purposes only.** Using it violates Roblox's Terms of Service and **will result in account termination** if detected. The developers assume no liability for any consequences. Use at your own risk.

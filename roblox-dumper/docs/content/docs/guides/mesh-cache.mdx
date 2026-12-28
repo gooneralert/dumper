@@ -1,0 +1,91 @@
+---
+title: Mesh Cache
+description: How to read cached mesh vertex and face data from memory
+---
+
+# Mesh Cache
+
+When Roblox loads a mesh, it ends up in an LRU cache inside `MeshContentProvider`. You can walk this cache to read vertex positions, face indices, and bounding boxes for any mesh that's currently loaded.
+
+## The pointer chain
+
+Starting from DataModel, the path to mesh data looks like this:
+
+```
+MeshContentProvider (find by class in DataModel)
+  └── LruHolder -> deref
+        └── MemEnforcedLRUCache -> deref
+              └── Head -> deref -> sentinel node
+                    └── circular linked list of LruNodes
+                          ├── MeshId (SSO string - the asset URL)
+                          └── CachedItem -> deref
+                                └── FileMeshData -> deref
+                                      ├── Vertices / VerticesEnd (pointer pair)
+                                      ├── Faces / FacesEnd (pointer pair)
+                                      ├── AabbMin (3 floats)
+                                      └── AabbMax (3 floats)
+```
+
+## Vertex and face structs
+
+The vertex buffer contains packed structs of 40 bytes each:
+
+```cpp
+#pragma pack(push, 1)
+struct vertex {
+    float x, y, z;       // position
+    float nx, ny, nz;    // normal
+    float tu, tv;        // UV coordinates
+    uint8_t tx, ty, tz, tw; // tangent
+    uint8_t r, g, b, a;    // vertex color
+};
+static_assert(sizeof(vertex) == 40);
+
+struct face {
+    uint32_t a, b, c;    // triangle indices
+};
+static_assert(sizeof(face) == 12);
+#pragma pack(pop)
+```
+
+## Walking the cache
+
+The list is circular - stop when you loop back to the sentinel.
+
+```cpp
+uintptr_t mcp = find_first_child_of_class(data_model, "MeshContentProvider");
+uintptr_t holder = read<uintptr_t>(mcp + offsets::MeshContentProvider::LruHolder);
+uintptr_t cache = read<uintptr_t>(holder + offsets::LruHolder::MemEnforcedLRUCache);
+uintptr_t sentinel = read<uintptr_t>(cache + offsets::MemEnforcedLRUCache::Head);
+uintptr_t node = read<uintptr_t>(sentinel); // first real node
+
+while (node && node != sentinel) {
+    std::string mesh_id = read_sso_string(node + offsets::LruNode::MeshId);
+
+    uintptr_t item = read<uintptr_t>(node + offsets::LruNode::CachedItem);
+    uintptr_t fmd = read<uintptr_t>(item + offsets::CachedItem::FileMeshData);
+
+    uintptr_t v_start = read<uintptr_t>(fmd + offsets::FileMeshData::Vertices);
+    uintptr_t v_end = read<uintptr_t>(fmd + offsets::FileMeshData::VerticesEnd);
+    size_t vertex_count = (v_end - v_start) / sizeof(vertex);
+
+    uintptr_t f_start = read<uintptr_t>(fmd + offsets::FileMeshData::Faces);
+    uintptr_t f_end = read<uintptr_t>(fmd + offsets::FileMeshData::FacesEnd);
+    size_t face_count = (f_end - f_start) / sizeof(face);
+
+    // read vertices
+    std::vector<vertex> vertices(vertex_count);
+    read_bytes(v_start, vertices.data(), vertex_count * sizeof(vertex));
+
+    // read faces
+    std::vector<face> faces(face_count);
+    read_bytes(f_start, faces.data(), face_count * sizeof(face));
+
+    // bounding box
+    float aabb_min[3], aabb_max[3];
+    read_bytes(fmd + offsets::FileMeshData::AabbMin, &aabb_min, 12);
+    read_bytes(fmd + offsets::FileMeshData::AabbMax, &aabb_max, 12);
+
+    node = read<uintptr_t>(node + offsets::LruNode::Next);
+}
+```

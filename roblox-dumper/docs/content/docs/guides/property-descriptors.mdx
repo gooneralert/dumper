@@ -1,0 +1,78 @@
+---
+title: Property Descriptors
+description: How to use the reflection system to read property names, types, and function pointers
+---
+
+# Property Descriptors
+
+Every Roblox class has a ClassDescriptor that holds linked lists of its properties, events, and functions. You can walk these lists to enumerate everything a class exposes, read type info, or grab function pointers.
+
+## How it's laid out
+
+From any Instance, you can reach its ClassDescriptor. Inside that you'll find three separate lists:
+
+```
+Instance
+  └── ClassDescriptor
+        ├── PropertyDescriptors -> list of properties (Gravity, Name, etc.)
+        ├── EventDescriptors -> list of events/signals (ChildAdded, Changed, etc.)
+        └── FunctionDescriptors -> list of functions (Raycast, FindFirstChild, etc.)
+```
+
+Each list is a flat array where entries are spaced `0x10` apart. You read a pointer at each position - if it's null, you've hit the end.
+
+Note: `PropertyDescriptors` is actually the full inherited descriptor list - it contains properties, events, AND functions from the class and all its parents. The `EventDescriptors` and `FunctionDescriptors` lists are filtered subsets. If you only want properties, check that `TType` is non-null on each entry.
+
+## Walking properties
+
+```cpp
+uintptr_t class_desc = read<uintptr_t>(instance + offsets::Instance::ClassDescriptor);
+uintptr_t list = read<uintptr_t>(class_desc + offsets::ClassDescriptor::PropertyDescriptors);
+
+uintptr_t cur = list;
+while (true) {
+    uintptr_t desc = read<uintptr_t>(cur);
+    if (!desc) break;
+
+    uintptr_t name_ptr = read<uintptr_t>(desc + offsets::Descriptor::Name);
+    std::string name = read_sso_string(name_ptr);
+
+    // get the type (e.g. "float", "Vector3", "bool")
+    uintptr_t type_obj = read<uintptr_t>(desc + offsets::PropertyDescriptor::TType);
+    if (type_obj) {
+        uintptr_t type_name_ptr = read<uintptr_t>(type_obj + offsets::Descriptor::Name);
+        std::string type_name = read_sso_string(type_name_ptr);
+    }
+
+    cur += 0x10;
+}
+```
+
+## Telling properties apart from functions
+
+If you're walking the PropertyDescriptors list specifically, everything in there is a property. But if you encounter descriptors from a combined/inherited list, you can check `TType` - properties have a non-null type pointer, functions and events don't.
+
+## Getting a function's address
+
+The FunctionDescriptors list has entries for things like `Raycast`, `Clone`, `Destroy`, etc. Each one stores a pointer to the actual C++ implementation.
+
+```cpp
+uintptr_t class_desc = read<uintptr_t>(instance + offsets::Instance::ClassDescriptor);
+uintptr_t func_list = read<uintptr_t>(class_desc + offsets::ClassDescriptor::FunctionDescriptors);
+
+uintptr_t cur = func_list;
+while (true) {
+    uintptr_t desc = read<uintptr_t>(cur);
+    if (!desc) break;
+
+    uintptr_t name_ptr = read<uintptr_t>(desc + offsets::Descriptor::Name);
+    std::string name = read_sso_string(name_ptr);
+
+    // this is the C++ function address
+    uintptr_t func = read<uintptr_t>(desc + offsets::FunctionDescriptor::Function);
+
+    cur += 0x10;
+}
+```
+
+The `func` value is the address of the native implementation. For example, finding the descriptor named `"Raycast"` gives you the address of `Workspace::Raycast` in memory.

@@ -1,0 +1,66 @@
+---
+title: Creator (Instance.new)
+description: How to use the Creators map and ICreator vtable to create instances
+---
+
+# Creator (Instance.new)
+
+Roblox keeps a global hash map that maps class names to their ClassDescriptors. Each ClassDescriptor has an embedded ICreator object with a vtable - calling vtable[0] creates a new instance of that class. This is what `Instance.new("Part")` does under the hood.
+
+## The Creators map
+
+The Creators map is a `DenseHashMap` stored in `.data` at a fixed RVA. It has two pointers:
+
+```
+base + Creator::MapStart  -> table_start (pointer to bucket array)
+base + Creator::MapEnd    -> table_end   (pointer past last bucket)
+```
+
+Each bucket is 16 bytes:
+
+```
++0x0: Name*            (pointer to class name string, e.g. "Part")
++0x8: ClassDescriptor* (pointer to the class's descriptor)
+```
+
+Capacity is `(table_end - table_start) / 16`. Empty buckets have a sentinel key value - skip them.
+
+## Looking up a class
+
+```cpp
+uintptr_t table_start = read<uintptr_t>(base + offsets::Creator::MapStart);
+uintptr_t table_end = read<uintptr_t>(base + offsets::Creator::MapEnd);
+size_t capacity = (table_end - table_start) / 16;
+
+for (size_t i = 0; i < capacity; i++) {
+    uintptr_t key = read<uintptr_t>(table_start + i * 16);
+    if (!key) continue;
+
+    std::string name = read_string(key);
+    if (name == "Part") {
+        uintptr_t class_desc = read<uintptr_t>(table_start + i * 16 + 8);
+        // found it
+    }
+}
+```
+
+## Calling create
+
+Once you have the ClassDescriptor, the ICreator is embedded at a fixed offset within it. The ICreator is just a vtable pointer - dereference it to get the vtable, then call vtable[0].
+
+```cpp
+uintptr_t creator = class_desc + offsets::ClassDescriptor::Creator;
+uintptr_t vtable = read<uintptr_t>(creator);
+uintptr_t create_fn = read<uintptr_t>(vtable + offsets::ICreator::Create);
+
+// signature: create(this, result*, creator_role)
+// result is a 16-byte buffer that receives a shared_ptr<Instance>
+uint8_t result[16] = {};
+reinterpret_cast<void(__fastcall*)(void*, void*, uint64_t)>(create_fn)(
+    reinterpret_cast<void*>(creator), result, 0
+);
+
+uintptr_t new_instance = *reinterpret_cast<uintptr_t*>(result);
+```
+
+The result buffer receives a `shared_ptr` - the first 8 bytes are the raw instance pointer.
