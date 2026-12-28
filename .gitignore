@@ -1,0 +1,28 @@
+# Build outputs (exe, pdb, obj, generated offsets, etc.)
+/build/
+/out/
+
+# Visual Studio cache and user files
+.vs/
+*.vcxproj.user
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.ipch
+*.tlog/
+ipch/
+
+# Binaries and linker outputs
+*.exe
+*.dll
+*.pdb
+*.obj
+*.lib
+*.exp
+*.ilk
+*.idb
+*.res
+*.pch
+*.log

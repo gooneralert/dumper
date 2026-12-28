@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{3C6D2E8A-5B7F-4E21-A4D9-71F0B2C9D8E5}</ProjectGuid>
+    <RootNamespace>dumper</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType><UseDebugLibraries>true</UseDebugLibraries><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType><UseDebugLibraries>false</UseDebugLibraries><PlatformToolset>v145</PlatformToolset><WholeProgramOptimization>true</WholeProgramOptimization><CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)..\build\dumper\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)..\build\intermediate\dumper\$(Configuration)\</IntDir>
+    <TargetName>dumper</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel><SDLCheck>true</SDLCheck><ConformanceMode>true</ConformanceMode><LanguageStandard>stdcpp17</LanguageStandard><MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <PreprocessorDefinitions>UNICODE;_UNICODE;WIN32_LEAN_AND_MEAN;NOMINMAX;ZYDIS_STATIC_BUILD;ZYCORE_STATIC_BUILD;ZYDIS_DISABLE_ENCODER;ZYDIS_DISABLE_FORMATTER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)vendor\zydis\include;$(ProjectDir)vendor\zydis\src;$(ProjectDir)vendor\zycore\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="code\decode-insn\decode_insn.cpp" />
+    <ClCompile Include="code\find-bytes\find_bytes.cpp" />
+    <ClCompile Include="code\frame-size\frame_size.cpp" />
+    <ClCompile Include="code\function-start\function_start.cpp" />
+    <ClCompile Include="code\scan-calls\scan_calls.cpp" />
+    <ClCompile Include="code\scan-lea-refs\scan_lea_refs.cpp" />
+    <ClCompile Include="code\vcall-ret\vcall_ret.cpp" />
+    <ClCompile Include="core\add-offset\add_offset.cpp" />
+    <ClCompile Include="core\get-offset\get_offset.cpp" />
+    <ClCompile Include="data\find-cstring\find_cstring.cpp" />
+    <ClCompile Include="image\find-section\find_section.cpp" />
+    <ClCompile Include="image\load-image\load_image.cpp" />
+    <ClCompile Include="image\sync-page-cache\sync_page_cache.cpp" />
+    <ClCompile Include="instance\derive-instance-layout\derive_instance_layout.cpp" />
+    <ClCompile Include="instance\index-instances\index_instances.cpp" />
+    <ClCompile Include="layout\probe-string\probe_string.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="output\write-header\write_header.cpp" />
+    <ClCompile Include="output\write-warmup\write_warmup.cpp" />
+    <ClCompile Include="process\attach\attach.cpp" />
+    <ClCompile Include="process\module-range\module_range.cpp" />
+    <ClCompile Include="process\query-version\query_version.cpp" />
+    <ClCompile Include="process\read-bytes\read_bytes.cpp" />
+    <ClCompile Include="process\read-qword\read_qword.cpp" />
+    <ClCompile Include="process\read-rstr\read_rstr.cpp" />
+    <ClCompile Include="reflect\decode-accessor\decode_accessor.cpp" />
+    <ClCompile Include="reflect\derive-accessor-layout\derive_accessor_layout.cpp" />
+    <ClCompile Include="reflect\derive-class-layout\derive_class_layout.cpp" />
+    <ClCompile Include="reflect\derive-func-layout\derive_func_layout.cpp" />
+    <ClCompile Include="reflect\derive-member-layout\derive_member_layout.cpp" />
+    <ClCompile Include="reflect\find-bound-func\find_bound_func.cpp" />
+    <ClCompile Include="reflect\index-props\index_props.cpp" />
+    <ClCompile Include="reflect\scan-class-descriptors\scan_class_descriptors.cpp" />
+    <ClCompile Include="reflect\scan-members\scan_members.cpp" />
+    <ClCompile Include="resolve\prop-rows\prop_rows.cpp" />
+    <ClCompile Include="resolve\resolve-aliases\resolve_aliases.cpp" />
+    <ClCompile Include="resolve\resolve-alloc\resolve_alloc.cpp" />
+    <ClCompile Include="resolve\resolve-anchored\resolve_anchored.cpp" />
+    <ClCompile Include="resolve\resolve-binding-owner\resolve_binding_owner.cpp" />
+    <ClCompile Include="resolve\resolve-bound-funcs\resolve_bound_funcs.cpp" />
+    <ClCompile Include="resolve\resolve-cframe\resolve_cframe.cpp" />
+    <ClCompile Include="resolve\resolve-chains\resolve_chains.cpp" />
+    <ClCompile Include="resolve\resolve-chams\resolve_chams.cpp" />
+    <ClCompile Include="resolve\resolve-cluster\resolve_cluster.cpp" />
+    <ClCompile Include="resolve\resolve-com-slots\resolve_com_slots.c" />
+    <ClCompile Include="resolve\resolve-content\resolve_content.cpp" />
+    <ClCompile Include="resolve\resolve-creator-table\resolve_creator_table.cpp" />
+    <ClCompile Include="resolve\resolve-data-model-strings\resolve_data_model_strings.cpp" />
+    <ClCompile Include="resolve\resolve-data-model\resolve_data_model.cpp" />
+    <ClCompile Include="resolve\resolve-default-arena\resolve_default_arena.cpp" />
+    <ClCompile Include="resolve\resolve-dummynode\resolve_dummynode.cpp" />
+    <ClCompile Include="resolve\resolve-entity-draw\resolve_entity_draw.cpp" />
+    <ClCompile Include="resolve\resolve-fflag\resolve_fflag.cpp" />
+    <ClCompile Include="resolve\resolve-flags\resolve_flags.cpp" />
+    <ClCompile Include="resolve\resolve-gfx\resolve_gfx.cpp" />
+    <ClCompile Include="resolve\resolve-health\resolve_health.cpp" />
+    <ClCompile Include="resolve\resolve-humanoid-state\resolve_humanoid_state.cpp" />
+    <ClCompile Include="resolve\resolve-humanoid\resolve_humanoid.cpp" />
+    <ClCompile Include="resolve\resolve-instance-new\resolve_instance_new.cpp" />
+    <ClCompile Include="resolve\resolve-instances\resolve_instances.cpp" />
+    <ClCompile Include="resolve\resolve-lighting\resolve_lighting.cpp" />
+    <ClCompile Include="resolve\resolve-luau-gc\luau_gc_globals.cpp" />
+    <ClCompile Include="resolve\resolve-luau-gc\luau_gc_objects.cpp" />
+    <ClCompile Include="resolve\resolve-luau-gc\luau_gc_pages.cpp" />
+    <ClCompile Include="resolve\resolve-luau-gc\luau_gc_script_context.cpp" />
+    <ClCompile Include="resolve\resolve-luau-gc\luau_gc_settable.cpp" />
+    <ClCompile Include="resolve\resolve-luau-gc\luau_gc_util.cpp" />
+    <ClCompile Include="resolve\resolve-luau-gc\resolve_luau_gc.cpp" />
+    <ClCompile Include="resolve\resolve-luau-page\resolve_luau_page.cpp" />
+    <ClCompile Include="resolve\resolve-part-cluster-update\resolve_part_cluster_update.cpp" />
+    <ClCompile Include="resolve\resolve-player-user-id\resolve_player_user_id.cpp" />
+    <ClCompile Include="resolve\resolve-primitive-link\resolve_primitive_link.cpp" />
+    <ClCompile Include="resolve\resolve-primitive-pv\resolve_primitive_pv.cpp" />
+    <ClCompile Include="resolve\resolve-primitive-version\resolve_primitive_version.cpp" />
+    <ClCompile Include="resolve\resolve-props\resolve_props.cpp" />
+    <ClCompile Include="resolve\resolve-raycast\resolve_raycast.cpp" />
+    <ClCompile Include="resolve\resolve-render-job\resolve_render_job.cpp" />
+    <ClCompile Include="resolve\resolve-set-parent\resolve_set_parent.cpp" />
+    <ClCompile Include="resolve\resolve-singletons\resolve_singletons.cpp" />
+    <ClCompile Include="resolve\resolve-sky\resolve_sky.cpp" />
+    <ClCompile Include="resolve\resolve-task-scheduler\resolve_task_scheduler.cpp" />
+    <ClCompile Include="resolve\resolve-to-render-view\resolve_to_render_view.cpp" />
+    <ClCompile Include="resolve\resolve-touch-push\resolve_touch_push.cpp" />
+    <ClCompile Include="resolve\resolve-touch-send\resolve_touch_send.cpp" />
+    <ClCompile Include="resolve\resolve-value\resolve_value.cpp" />
+    <ClCompile Include="resolve\resolve-variant\resolve_variant.cpp" />
+    <ClCompile Include="resolve\resolve-vbptr\resolve_vbptr.cpp" />
+    <ClCompile Include="resolve\resolve-viewport\resolve_viewport.cpp" />
+    <ClCompile Include="resolve\resolve-visual-engine\resolve_visual_engine.cpp" />
+    <ClCompile Include="resolve\resolve-vtables\resolve_vtables.cpp" />
+    <ClCompile Include="resolve\resolve-walk-speed-check\resolve_walk_speed_check.cpp" />
+    <ClCompile Include="resolve\resolve-world\resolve_world.cpp" />
+    <ClCompile Include="rtti\base-offset\base_offset.cpp" />
+    <ClCompile Include="rtti\derives-from\derives_from.cpp" />
+    <ClCompile Include="rtti\find-rtti-pointer-sub\find_rtti_pointer_sub.cpp" />
+    <ClCompile Include="rtti\find-rtti-pointer\find_rtti_pointer.cpp" />
+    <ClCompile Include="rtti\find-vtable\find_vtable.cpp" />
+    <ClCompile Include="rtti\rtti-of\rtti_of.cpp" />
+    <ClCompile Include="rtti\scan-locators\scan_locators.cpp" />
+    <ClCompile Include="rtti\scan-type-descriptors\scan_type_descriptors.cpp" />
+    <ClCompile Include="rtti\scan-vtables\scan_vtables.cpp" />
+    <ClCompile Include="vendor\zydis\src\Decoder.c"><LanguageStandard_C>stdc11</LanguageStandard_C><WarningLevel>TurnOffAllWarnings</WarningLevel><SDLCheck>false</SDLCheck></ClCompile>
+    <ClCompile Include="vendor\zydis\src\DecoderData.c"><LanguageStandard_C>stdc11</LanguageStandard_C><WarningLevel>TurnOffAllWarnings</WarningLevel><SDLCheck>false</SDLCheck></ClCompile>
+    <ClCompile Include="vendor\zydis\src\MetaInfo.c"><LanguageStandard_C>stdc11</LanguageStandard_C><WarningLevel>TurnOffAllWarnings</WarningLevel><SDLCheck>false</SDLCheck></ClCompile>
+    <ClCompile Include="vendor\zydis\src\Mnemonic.c"><LanguageStandard_C>stdc11</LanguageStandard_C><WarningLevel>TurnOffAllWarnings</WarningLevel><SDLCheck>false</SDLCheck></ClCompile>
+    <ClCompile Include="vendor\zydis\src\Register.c"><LanguageStandard_C>stdc11</LanguageStandard_C><WarningLevel>TurnOffAllWarnings</WarningLevel><SDLCheck>false</SDLCheck></ClCompile>
+    <ClCompile Include="vendor\zydis\src\Segment.c"><LanguageStandard_C>stdc11</LanguageStandard_C><WarningLevel>TurnOffAllWarnings</WarningLevel><SDLCheck>false</SDLCheck></ClCompile>
+    <ClCompile Include="vendor\zydis\src\SharedData.c"><LanguageStandard_C>stdc11</LanguageStandard_C><WarningLevel>TurnOffAllWarnings</WarningLevel><SDLCheck>false</SDLCheck></ClCompile>
+    <ClCompile Include="vendor\zydis\src\Utils.c"><LanguageStandard_C>stdc11</LanguageStandard_C><WarningLevel>TurnOffAllWarnings</WarningLevel><SDLCheck>false</SDLCheck></ClCompile>
+    <ClCompile Include="vendor\zydis\src\Zydis.c"><LanguageStandard_C>stdc11</LanguageStandard_C><WarningLevel>TurnOffAllWarnings</WarningLevel><SDLCheck>false</SDLCheck></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="code\decode-insn\decode_insn.h" />
+    <ClInclude Include="code\find-bytes\find_bytes.h" />
+    <ClInclude Include="code\frame-size\frame_size.h" />
+    <ClInclude Include="code\function-start\function_start.h" />
+    <ClInclude Include="code\scan-calls\scan_calls.h" />
+    <ClInclude Include="code\scan-lea-refs\scan_lea_refs.h" />
+    <ClInclude Include="code\vcall-ret\vcall_ret.h" />
+    <ClInclude Include="core\add-offset\add_offset.h" />
+    <ClInclude Include="core\get-offset\get_offset.h" />
+    <ClInclude Include="data\find-cstring\find_cstring.h" />
+    <ClInclude Include="image\find-section\find_section.h" />
+    <ClInclude Include="image\load-image\load_image.h" />
+    <ClInclude Include="image\sync-page-cache\sync_page_cache.h" />
+    <ClInclude Include="instance\derive-instance-layout\derive_instance_layout.h" />
+    <ClInclude Include="instance\index-instances\index_instances.h" />
+    <ClInclude Include="layout\probe-string\probe_string.h" />
+    <ClInclude Include="output\write-header\write_header.h" />
+    <ClInclude Include="output\write-warmup\write_warmup.h" />
+    <ClInclude Include="process\attach\attach.h" />
+    <ClInclude Include="process\module-range\module_range.h" />
+    <ClInclude Include="process\query-version\query_version.h" />
+    <ClInclude Include="process\read-bytes\read_bytes.h" />
+    <ClInclude Include="process\read-qword\read_qword.h" />
+    <ClInclude Include="process\read-rstr\read_rstr.h" />
+    <ClInclude Include="reflect\decode-accessor\decode_accessor.h" />
+    <ClInclude Include="reflect\derive-accessor-layout\derive_accessor_layout.h" />
+    <ClInclude Include="reflect\derive-class-layout\derive_class_layout.h" />
+    <ClInclude Include="reflect\derive-func-layout\derive_func_layout.h" />
+    <ClInclude Include="reflect\derive-member-layout\derive_member_layout.h" />
+    <ClInclude Include="reflect\find-bound-func\find_bound_func.h" />
+    <ClInclude Include="reflect\index-props\index_props.h" />
+    <ClInclude Include="reflect\scan-class-descriptors\scan_class_descriptors.h" />
+    <ClInclude Include="reflect\scan-members\scan_members.h" />
+    <ClInclude Include="resolve\prop-rows\prop_rows.h" />
+    <ClInclude Include="resolve\resolve-aliases\resolve_aliases.h" />
+    <ClInclude Include="resolve\resolve-alloc\resolve_alloc.h" />
+    <ClInclude Include="resolve\resolve-anchored\resolve_anchored.h" />
+    <ClInclude Include="resolve\resolve-binding-owner\resolve_binding_owner.h" />
+    <ClInclude Include="resolve\resolve-bound-funcs\resolve_bound_funcs.h" />
+    <ClInclude Include="resolve\resolve-cframe\resolve_cframe.h" />
+    <ClInclude Include="resolve\resolve-chains\resolve_chains.h" />
+    <ClInclude Include="resolve\resolve-chams\resolve_chams.h" />
+    <ClInclude Include="resolve\resolve-cluster\resolve_cluster.h" />
+    <ClInclude Include="resolve\resolve-com-slots\resolve_com_slots.h" />
+    <ClInclude Include="resolve\resolve-content\resolve_content.h" />
+    <ClInclude Include="resolve\resolve-creator-table\resolve_creator_table.h" />
+    <ClInclude Include="resolve\resolve-data-model-strings\resolve_data_model_strings.h" />
+    <ClInclude Include="resolve\resolve-data-model\resolve_data_model.h" />
+    <ClInclude Include="resolve\resolve-default-arena\resolve_default_arena.h" />
+    <ClInclude Include="resolve\resolve-dummynode\resolve_dummynode.h" />
+    <ClInclude Include="resolve\resolve-entity-draw\resolve_entity_draw.h" />
+    <ClInclude Include="resolve\resolve-fflag\resolve_fflag.h" />
+    <ClInclude Include="resolve\resolve-flags\resolve_flags.h" />
+    <ClInclude Include="resolve\resolve-gfx\resolve_gfx.h" />
+    <ClInclude Include="resolve\resolve-health\resolve_health.h" />
+    <ClInclude Include="resolve\resolve-humanoid-state\resolve_humanoid_state.h" />
+    <ClInclude Include="resolve\resolve-humanoid\resolve_humanoid.h" />
+    <ClInclude Include="resolve\resolve-instance-new\resolve_instance_new.h" />
+    <ClInclude Include="resolve\resolve-instances\resolve_instances.h" />
+    <ClInclude Include="resolve\resolve-lighting\resolve_lighting.h" />
+    <ClInclude Include="resolve\resolve-luau-gc\luau_gc_globals.h" />
+    <ClInclude Include="resolve\resolve-luau-gc\luau_gc_objects.h" />
+    <ClInclude Include="resolve\resolve-luau-gc\luau_gc_pages.h" />
+    <ClInclude Include="resolve\resolve-luau-gc\luau_gc_script_context.h" />
+    <ClInclude Include="resolve\resolve-luau-gc\luau_gc_settable.h" />
+    <ClInclude Include="resolve\resolve-luau-gc\luau_gc_util.h" />
+    <ClInclude Include="resolve\resolve-luau-gc\resolve_luau_gc.h" />
+    <ClInclude Include="resolve\resolve-luau-page\resolve_luau_page.h" />
+    <ClInclude Include="resolve\resolve-part-cluster-update\resolve_part_cluster_update.h" />
+    <ClInclude Include="resolve\resolve-player-user-id\resolve_player_user_id.h" />
+    <ClInclude Include="resolve\resolve-primitive-link\resolve_primitive_link.h" />
+    <ClInclude Include="resolve\resolve-primitive-pv\resolve_primitive_pv.h" />
+    <ClInclude Include="resolve\resolve-primitive-version\resolve_primitive_version.h" />
+    <ClInclude Include="resolve\resolve-props\resolve_props.h" />
+    <ClInclude Include="resolve\resolve-raycast\resolve_raycast.h" />
+    <ClInclude Include="resolve\resolve-render-job\resolve_render_job.h" />
+    <ClInclude Include="resolve\resolve-set-parent\resolve_set_parent.h" />
+    <ClInclude Include="resolve\resolve-singletons\resolve_singletons.h" />
+    <ClInclude Include="resolve\resolve-sky\resolve_sky.h" />
+    <ClInclude Include="resolve\resolve-task-scheduler\resolve_task_scheduler.h" />
+    <ClInclude Include="resolve\resolve-to-render-view\resolve_to_render_view.h" />
+    <ClInclude Include="resolve\resolve-touch-push\resolve_touch_push.h" />
+    <ClInclude Include="resolve\resolve-touch-send\resolve_touch_send.h" />
+    <ClInclude Include="resolve\resolve-value\resolve_value.h" />
+    <ClInclude Include="resolve\resolve-variant\resolve_variant.h" />
+    <ClInclude Include="resolve\resolve-vbptr\resolve_vbptr.h" />
+    <ClInclude Include="resolve\resolve-viewport\resolve_viewport.h" />
+    <ClInclude Include="resolve\resolve-visual-engine\resolve_visual_engine.h" />
+    <ClInclude Include="resolve\resolve-vtables\resolve_vtables.h" />
+    <ClInclude Include="resolve\resolve-walk-speed-check\resolve_walk_speed_check.h" />
+    <ClInclude Include="resolve\resolve-world\resolve_world.h" />
+    <ClInclude Include="rtti\base-offset\base_offset.h" />
+    <ClInclude Include="rtti\derives-from\derives_from.h" />
+    <ClInclude Include="rtti\find-rtti-pointer-sub\find_rtti_pointer_sub.h" />
+    <ClInclude Include="rtti\find-rtti-pointer\find_rtti_pointer.h" />
+    <ClInclude Include="rtti\find-vtable\find_vtable.h" />
+    <ClInclude Include="rtti\rtti-of\rtti_of.h" />
+    <ClInclude Include="rtti\scan-locators\scan_locators.h" />
+    <ClInclude Include="rtti\scan-type-descriptors\scan_type_descriptors.h" />
+    <ClInclude Include="rtti\scan-vtables\scan_vtables.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
